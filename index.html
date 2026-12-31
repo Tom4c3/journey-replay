@@ -4,7 +4,7 @@
 
 fieldset{border:0;margin:0;padding:0;min-width:0}.bar{display:flex;align-items:center;gap:11px;flex-wrap:wrap;margin:12px 0}.pick{background:#193e48;color:#82f9e1;border-radius:10px;padding:12px 16px;cursor:pointer}details{padding:12px 0 16px;color:#b7cddb}summary{cursor:pointer}#summary{color:#b0c8d8}input[type=number]{max-width:115px;background:#132538;border:1px solid #284058;border-radius:7px;padding:10px;color:white}input[type=checkbox]{min-width:0}canvas{cursor:crosshair}#zones button{margin:4px}small{line-height:1.8}select{max-width:100%}#leg{min-width:140px}p{color:#6defdb}select:empty{display:none}#time{white-space:nowrap}@media(max-width:620px){main{width:94vw}header{gap:4px}strong{letter-spacing:1px}input[type=number]{flex-basis:75px}#save{font-size:12px}}
 </style>
-<main><header><strong><i>◈</i> JOURNEY <i>REPLAY</i></strong><small>年間トラベルログ</small><button id="save" disabled>↓　動画を書き出す</button></header><fieldset id="editor"><div class="bar"><label class="pick">＋ Timeline.json を開く<input hidden type="file" id="file" accept=".json"></label><select aria-label="対象年" id="yr" disabled></select><span id="summary">日本国内の旅行を、年ごとに。読み込みは端末内で完結します。</span></div>
+<main><header><strong><i>◈</i> JOURNEY <i>REPLAY</i></strong><small>年間トラベルログ</small><button id="save" disabled>↓　動画を書き出す</button></header><fieldset id="editor"><div class="bar"><label class="pick">＋ Timeline.json を開く<input hidden type="file" id="file" accept=".json"></label><select aria-label="対象年" id="yr" disabled></select><span id="summary">データは端末内で処理されます</span></div>
 <details id="settings"><summary>軌跡の補完・生活圏・動画設定</summary>
 <div class="bar"><label>遠出の目安 <select id="threshold"><option>70</option><option>30</option><option>100</option><option>0</option></select> km</label><label><input type="checkbox" checked id="auto"> よく訪れる場所を隠す</label><label><input type="checkbox" checked id="join"> 途切れを補う</label><label>長さ <select id="duration"><option>52</option><option>30</option><option>75</option><option>90</option></select> 秒</label><label>軌跡 <input type="color" id="color" value="#55fbe0"></label></div>
 <p>生活圏の代表点</p><small>市役所などの緯度・経度を指定すると、その周辺を代表点に集約します。地図をクリックして指定することもできます。非表示を選ぶと範囲内の記録を除きます。</small>
@@ -165,7 +165,7 @@ function rebuild(){
  if(legs.some(r=>r.key===old))$('leg').value=old;
  $('zones').replaceChildren(...zones.map((z,i)=>{let b=document.createElement('button');b.textContent=(z.hide?'非表示':'代表点')+' '+z.p[1].toFixed(3)+', '+z.p[0].toFixed(3)+' · '+z.r+' km ×';b.onclick=()=>{zones.splice(i,1);rebuild()};return b}));
  let [raw,count]=compute();build(raw);
- $('summary').textContent=records.length?(routes.length?year+'年　'+legs.length+' 区間 / 補間 '+count+' 件　'+stats[0].toLocaleString()+' km　'+stats[1]+' 都道府県':'表示できる経路がありません。対象年や遠出の目安を変更してください。'):'日本国内の旅行を、年ごとに。読み込みは端末内で完結します。';
+ $('summary').textContent=records.length?(routes.length?year+'年　'+legs.length+' 区間 / 補間 '+count+' 件　'+stats[0].toLocaleString()+' km　'+stats[1]+' 都道府県':'表示できる経路がありません。対象年や遠出の目安を変更してください。'):'データは端末内で処理されます';
  play.disabled=!routes.length;save.disabled=!routes.length||!mime||!cv.captureStream;seek.disabled=!routes.length;
  $('method').value=edits[$('leg').value]?.mode||'自動';draw(t=routes.length?seconds:0);
 }
