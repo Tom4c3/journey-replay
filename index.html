@@ -4,7 +4,7 @@
 
 fieldset{border:0;margin:0;padding:0;min-width:0}.bar{display:flex;align-items:center;gap:11px;flex-wrap:wrap;margin:12px 0}.pick{background:#193e48;color:#82f9e1;border-radius:10px;padding:12px 16px;cursor:pointer}details{padding:12px 0 16px;color:#b7cddb}summary{cursor:pointer}#summary{color:#b0c8d8}input[type=number]{max-width:115px;background:#132538;border:1px solid #284058;border-radius:7px;padding:10px;color:white}input[type=checkbox]{min-width:0}canvas{cursor:crosshair}#zones button{margin:4px}small{line-height:1.8}select{max-width:100%}#leg{min-width:140px}p{color:#6defdb}select:empty{display:none}#time{white-space:nowrap}@media(max-width:620px){main{width:94vw}header{gap:4px}strong{letter-spacing:1px}input[type=number]{flex-basis:75px}#save{font-size:12px}}
 </style>
-<main><header><strong><i>◈</i> JOURNEY <i>REPLAY</i></strong><small>年間トラベルログ</small><button id="save" disabled>↓　動画を書き出す</button></header><fieldset id="editor"><div class="bar"><label class="pick">＋ Timeline.json を開く<input hidden type="file" id="file" accept=".json"></label><select aria-label="対象年" id="yr" disabled></select><span id="summary">データは端末内で処理されます</span></div>
+<main><header><strong><i>◈</i> JOURNEY <i>REPLAY</i></strong><small>年間トラベルログ</small><button id="save" disabled>↓　動画を書き出す</button></header><fieldset id="editor"><div class="bar"><label class="pick">タイムラインを読み込む<input hidden type="file" id="file" accept=".json"></label><small>JSON形式</small><select aria-label="対象年" id="yr" disabled></select><span id="summary">データは端末内で処理されます</span></div>
 <details id="settings"><summary>軌跡の補完・生活圏・動画設定</summary>
 <div class="bar"><label>遠出の目安 <select id="threshold"><option>70</option><option>30</option><option>100</option><option>0</option></select> km</label><label><input type="checkbox" checked id="auto"> よく訪れる場所を隠す</label><label><input type="checkbox" checked id="join"> 途切れを補う</label><label>長さ <select id="duration"><option>52</option><option>30</option><option>75</option><option>90</option></select> 秒</label><label>軌跡 <input type="color" id="color" value="#55fbe0"></label></div>
 <p>生活圏の代表点</p><small>市役所などの緯度・経度を指定すると、その周辺を代表点に集約します。地図をクリックして指定することもできます。非表示を選ぶと範囲内の記録を除きます。</small>
@@ -12,12 +12,12 @@ fieldset{border:0;margin:0;padding:0;min-width:0}.bar{display:flex;align-items:c
 <div id="zones"></div>
 <p>区間の編集</p><small>選んだ区間の直前にある空白を補います。新幹線は博多〜東京の主要駅に沿った概略です。経由点は上の緯度・経度を使用します。</small>
 <div class="bar"><select id="leg" aria-label="移動区間"></select><select id="method"><option>自動</option><option>接続しない</option><option>直線</option><option>新幹線</option><option>経由点</option><option>区間を除外</option></select><button id="apply">反映</button></div>
-<div class="bar"><label class="pick">設定を読む<input type="file" id="load" hidden accept=".json"></label><button id="store">設定を保存</button><button id="clear">設定を初期化</button></div>
+<div class="bar"><label class="pick">設定を読み込む<input type="file" id="load" hidden accept=".json"></label><button id="store">設定を保存</button><button id="clear">設定を初期化</button></div>
 <small>設定ファイルには代表点と年別の編集内容が含まれます。公開せず手元で保管してください。別の年にも代表点が引き継がれます。</small></details>
 </fieldset>
 <canvas id="map" width="1920" height="1080"></canvas>
 <section><button id="play" aria-label="再生・一時停止" disabled>▶</button><button id="reset" aria-label="最初に戻る">↺</button><input id="seek" aria-label="再生位置" type="range" min="0" max="50" step=".01" value="0"><span id="time"></span><select id="speed" aria-label="再生速度"><option>0.5×</option><option selected>1×</option><option>1.5×</option><option>2×</option><option>4×</option></select><label style="white-space:nowrap"><input type="checkbox" id="months" checked> 月表示</label></section>
-<footer><small>国内の遠出　·　経路を一部補間・簡略化　·　1080p</small><span id="status"></span><a id="link" hidden>動画を保存</a></footer><small>Timeline.json の位置履歴を日本時間で集計。距離は全移動記録、都道府県数は国内の滞在地点から推定します。位置の誤差や短時間の停車も含まれます。動画を共有する前に経路を確認してください。<br>地図・境界データ　Natural Earth ／ 国土地理院「陰影起伏図」を加工</small></main>
+<footer><small>国内の遠出　·　経路を一部補間・簡略化　·　1080p</small><span id="status"></span><a id="link" hidden>動画を保存</a></footer><small>タイムラインの位置履歴を日本時間で集計。距離は全移動記録、都道府県数は国内の滞在地点から推定します。位置の誤差や短時間の停車も含まれます。動画を共有する前に経路を確認してください。<br>地図・境界データ　Natural Earth ／ 国土地理院「陰影起伏図」を加工</small></main>
 <script>
 const $=id=>document.getElementById(id),cv=$('map'),c=cv.getContext('2d'),img=new Image,play=$('play'),seek=$('seek'),save=$('save'),speed=$('speed'),msg=$('status'),link=$('link');
 const cities=[["\u6771\u4eac", 1152.63, 1251.73], ["\u540d\u53e4\u5c4b", 1022.47, 1280.21], ["\u5927\u962a", 958.76, 1306.8600000000001], ["\u5e83\u5cf6", 820.4, 1322.88], ["\u798f\u5ca1", 726.65, 1367.35], ["\u9e7f\u5150\u5cf6", 733.93, 1474.85], ["\u90a3\u8987", 602.86, 1755.23], ["\u4ed9\u53f0", 1203.15, 1104.16], ["\u65b0\u6f5f", 1120.32, 1124.4], ["\u91d1\u6ca2", 1011.09, 1202.15], ["\u9ad8\u77e5", 869.1, 1368.98], ["\u9759\u5ca1", 1089.83, 1291.33], ["\u677e\u672c", 1071.17, 1220.24], ["\u672d\u5e4c", 1225.0, 816.55]],dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]),mix=(a,b,k)=>a.map((v,i)=>v+(b[i]-v)*k),cl=x=>Math.min(1,Math.max(0,x)),ease=x=>cl(x)**2*(3-2*cl(x));
@@ -38,7 +38,7 @@ let records=[],year=String(new Date().getFullYear()),zones=[],edits={},routes=[]
 const local=d=>new Date(Date.parse(d)+32400000).toISOString().slice(0,10);
 function loadData(obj){
  const list=Array.isArray(obj)?obj:obj.semanticSegments;
- if(!Array.isArray(list))throw Error('Timeline.json を選んでください');
+ if(!Array.isArray(list))throw Error('タイムラインのJSONファイルを選んでください');
  const next=list.filter(r=>r&&Number.isFinite(Date.parse(r.startTime))&&(r.timelinePath||r.visit||r.activity));
  if(!next.length)throw Error('対応する移動履歴がありません');
  records=next;let years=[...new Set(next.map(r=>local(r.startTime).slice(0,4)))].sort().reverse();
